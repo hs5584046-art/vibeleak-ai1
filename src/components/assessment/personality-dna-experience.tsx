@@ -143,8 +143,22 @@ export function PersonalityDnaExperience() {
     const nextAnswers = { ...answers, [question.id]: value };
     setAnswers(nextAnswers);
 
-    if (index < personalityDnaAssessment.questions.length - 1) {
-      window.setTimeout(() => setIndex((current) => current + 1), 120);
+    const isComplete = personalityDnaAssessment.questions.every(
+      (item) => Boolean(nextAnswers[item.id])
+    );
+
+    if (!isComplete) {
+      const nextUnansweredIndex = personalityDnaAssessment.questions.findIndex(
+        (item, position) => position > index && !nextAnswers[item.id]
+      );
+      window.setTimeout(
+        () => setIndex(
+          nextUnansweredIndex >= 0
+            ? nextUnansweredIndex
+            : Math.min(index + 1, personalityDnaAssessment.questions.length - 1)
+        ),
+        120
+      );
       return;
     }
 
@@ -306,7 +320,9 @@ export function PersonalityDnaExperience() {
           sessionId={session.sessionId}
           sessionToken={session.sessionToken}
           restoredPayment={payment}
-          onUnlocked={unlockReport}
+          assessmentId="personality-dna"
+          reportTitle="Personality DNA report"
+          onUnlocked={(value) => unlockReport(value as PersonalityReport)}
         />
       ) : null}
 

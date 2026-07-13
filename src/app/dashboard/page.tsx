@@ -19,6 +19,8 @@ type ReportRow = {
   profile_title: string;
   report: {
     profile?: { subtitle?: string; summary?: string };
+    title?: string;
+    summary?: string;
     dimensions?: { id: string; label: string; score: number }[];
   };
   completed_at: string;
@@ -61,14 +63,14 @@ export default async function DashboardPage() {
               <article key={item.id}>
                 <div className="history-card-head">
                   <div>
-                    <p className="eyebrow">Personality DNA</p>
+                    <p className="eyebrow">{item.assessment_id.replaceAll("-", " ")}</p>
                     <h2>{item.profile_title}</h2>
                     <span>{new Date(item.completed_at).toLocaleDateString()}</span>
                   </div>
                   <AccountActions mode="report" reportId={item.id} />
                 </div>
 
-                <p>{item.report.profile?.summary ?? "Saved Personality DNA report."}</p>
+                <p>{item.report.profile?.summary ?? item.report.summary ?? "Saved VibeLytix report."}</p>
 
                 <div className="history-dimensions">
                   {(item.report.dimensions ?? []).map((dimension) => (

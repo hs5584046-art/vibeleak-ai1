@@ -12,9 +12,9 @@ function completeAnswers(id: string, value: 1 | 2 | 3 | 4 | 5): ExpansionAnswers
 }
 
 describe("expanded assessment platform", () => {
-  it("ships three unique assessment definitions", () => {
-    expect(expansionAssessments).toHaveLength(3);
-    expect(new Set(expansionAssessments.map((item) => item.id)).size).toBe(3);
+  it("ships seven unique assessment definitions", () => {
+    expect(expansionAssessments).toHaveLength(7);
+    expect(new Set(expansionAssessments.map((item) => item.id)).size).toBe(7);
   });
 
   it("keeps every assessment at four dimensions and twelve questions", () => {

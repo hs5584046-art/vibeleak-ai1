@@ -1,22 +1,36 @@
 import crypto from "node:crypto";
 import { env } from "@/lib/env";
 
-export const PRODUCT = {
-  id: "personality-dna-premium",
-  title: "Personality DNA Premium Report",
-  amountPaise: 14900,
-  currency: "INR"
-} as const;
+export type Product = {
+  id: string;
+  assessmentId: string;
+  title: string;
+  amountPaise: number;
+  currency: "INR";
+};
+
+export const PRODUCTS: Record<string, Product> = {
+  "personality-dna": { id:"personality-dna-premium", assessmentId:"personality-dna", title:"Personality DNA Premium Report", amountPaise:14900, currency:"INR" },
+  "relationship-intelligence": { id:"relationship-intelligence-premium", assessmentId:"relationship-intelligence", title:"Relationship Intelligence Premium Report", amountPaise:9900, currency:"INR" },
+  "career-alignment": { id:"career-alignment-premium", assessmentId:"career-alignment", title:"Career Alignment Premium Report", amountPaise:9900, currency:"INR" },
+  "growth-systems": { id:"growth-systems-premium", assessmentId:"growth-systems", title:"Growth Systems Premium Report", amountPaise:9900, currency:"INR" },
+  "attachment-style": { id:"attachment-style-premium", assessmentId:"attachment-style", title:"Attachment Style Premium Report", amountPaise:7900, currency:"INR" },
+  "emotional-intelligence": { id:"emotional-intelligence-premium", assessmentId:"emotional-intelligence", title:"Emotional Intelligence Premium Report", amountPaise:7900, currency:"INR" },
+  "communication-style": { id:"communication-style-premium", assessmentId:"communication-style", title:"Communication Style Premium Report", amountPaise:7900, currency:"INR" },
+  "leadership-style": { id:"leadership-style-premium", assessmentId:"leadership-style", title:"Leadership Style Premium Report", amountPaise:7900, currency:"INR" }
+};
+
+export const PRODUCT = PRODUCTS["personality-dna"];
+
+export function getProduct(assessmentId: string) {
+  return PRODUCTS[assessmentId];
+}
 
 export function normalizeCoupon(value?: string | null) {
   return (value ?? "").trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "").slice(0, 32);
 }
 
-export function calculateDiscount(
-  amountPaise: number,
-  discountType: "percent" | "fixed",
-  discountValue: number
-) {
+export function calculateDiscount(amountPaise: number, discountType: "percent" | "fixed", discountValue: number) {
   if (amountPaise <= 0 || discountValue <= 0) return 0;
   const raw = discountType === "percent"
     ? Math.round(amountPaise * Math.min(discountValue, 100) / 100)
@@ -51,25 +65,18 @@ export function encryptToken(token: string) {
 export function decryptToken(payload: string) {
   const [ivValue, tagValue, encryptedValue] = payload.split(".");
   if (!ivValue || !tagValue || !encryptedValue) throw new Error("Invalid encrypted token.");
-  const decipher = crypto.createDecipheriv(
-    "aes-256-gcm",
-    encryptionKey(),
-    Buffer.from(ivValue, "base64url")
-  );
+  const decipher = crypto.createDecipheriv("aes-256-gcm", encryptionKey(), Buffer.from(ivValue, "base64url"));
   decipher.setAuthTag(Buffer.from(tagValue, "base64url"));
-  return Buffer.concat([
-    decipher.update(Buffer.from(encryptedValue, "base64url")),
-    decipher.final()
-  ]).toString("utf8");
+  return Buffer.concat([decipher.update(Buffer.from(encryptedValue, "base64url")), decipher.final()]).toString("utf8");
 }
 
-export function buildUpiUri(amountPaise: number, reference: string) {
+export function buildUpiUri(amountPaise: number, reference: string, productTitle = PRODUCT.title) {
   const params = new URLSearchParams({
     pa: env.NEXT_PUBLIC_UPI_ID,
     pn: env.NEXT_PUBLIC_UPI_NAME,
     am: (amountPaise / 100).toFixed(2),
     cu: "INR",
-    tn: `${PRODUCT.title} ${reference.slice(0, 8).toUpperCase()}`
+    tn: `${productTitle} ${reference.slice(0, 8).toUpperCase()}`
   });
   return `upi://pay?${params.toString()}`;
 }

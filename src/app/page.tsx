@@ -215,7 +215,7 @@ export default function HomePage() {
         </section>
 
 
-        <section className="section section-soft">
+        <section className="section section-soft" id="learning">
           <div className="shell">
             <SectionHeading
               eyebrow="Learning hub"

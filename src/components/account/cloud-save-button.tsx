@@ -3,9 +3,12 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import type { PersonalityReport } from "@/lib/assessment/types";
+import type { ExpansionReport } from "@/lib/assessment/expansion";
 import { LockIcon } from "@/components/ui/icons";
 
-export function CloudSaveButton({ report }: { report: PersonalityReport }) {
+type SaveableReport = PersonalityReport | ExpansionReport;
+
+export function CloudSaveButton({ report }: { report: SaveableReport }) {
   const router = useRouter();
   const [status, setStatus] = useState<"idle" | "saving" | "saved" | "signin" | "error">("idle");
 
@@ -14,29 +17,23 @@ export function CloudSaveButton({ report }: { report: PersonalityReport }) {
     const response = await fetch("/api/reports", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ assessmentId: "personality-dna", report })
+      body: JSON.stringify({ assessmentId: report.assessmentId, report })
     });
 
     if (response.status === 401) {
       setStatus("signin");
       return;
     }
-
     if (!response.ok) {
       setStatus("error");
       return;
     }
-
     setStatus("saved");
     router.refresh();
   }
 
   if (status === "signin") {
-    return (
-      <a className="button button-primary" href="/auth">
-        <LockIcon /> Sign in to save
-      </a>
-    );
+    return <a className="button button-primary" href="/auth"><LockIcon /> Sign in to save</a>;
   }
 
   return (

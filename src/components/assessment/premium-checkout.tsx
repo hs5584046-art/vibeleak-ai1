@@ -3,6 +3,9 @@
 import { useEffect, useState } from "react";
 import { ArrowRightIcon, LockIcon } from "@/components/ui/icons";
 import type { PersonalityReport } from "@/lib/assessment/types";
+import type { ExpansionReport } from "@/lib/assessment/expansion";
+
+type UnlockableReport = PersonalityReport | ExpansionReport;
 
 type Quote = {
   amountLabel: string;
@@ -16,12 +19,16 @@ export function PremiumCheckout({
   sessionId,
   sessionToken,
   restoredPayment,
-  onUnlocked
+  onUnlocked,
+  assessmentId,
+  reportTitle
 }: {
   sessionId: string;
   sessionToken: string;
   restoredPayment?: { id: string; token: string } | null;
-  onUnlocked: (report: PersonalityReport) => void;
+  onUnlocked: (report: UnlockableReport) => void;
+  assessmentId?: string;
+  reportTitle?: string;
 }) {
   const [quote, setQuote] = useState<Quote | null>(null);
   const [coupon, setCoupon] = useState("");
@@ -90,7 +97,7 @@ export function PremiumCheckout({
       body: JSON.stringify({
         eventName: "payment_submitted",
         path: window.location.pathname,
-        metadata: { assessmentId: "personality-dna" }
+        metadata: { assessmentId: assessmentId ?? "personality-dna" }
       })
     });
     event.preventDefault();
@@ -117,7 +124,7 @@ export function PremiumCheckout({
     }
 
     const nextPayment = { id: data.paymentId, token: data.statusToken };
-    window.localStorage.setItem("vibelytix-premium-payment-v1", JSON.stringify(nextPayment));
+    window.localStorage.setItem(`vibelytix-premium-payment-${assessmentId ?? "personality-dna"}-v1`, JSON.stringify(nextPayment));
     setPayment(nextPayment);
     setStatus("pending");
   }
@@ -151,7 +158,7 @@ export function PremiumCheckout({
     <div className="premium-checkout">
       <div className="checkout-head">
         <p className="eyebrow"><LockIcon /> Premium unlock</p>
-        <h2>Unlock the complete Personality DNA report.</h2>
+        <h2>Unlock the complete {reportTitle ?? "premium report"}.</h2>
         <p>One-time payment. No subscription.</p>
       </div>
 
